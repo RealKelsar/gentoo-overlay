@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>tetja@homelab.pet</email>
+		<name>tetja</name>
+	</maintainer>
+	<longdescription>
+		llama.cpp tracked by upstream build tag (version = bNNNNN number).
+		Slim: CPU, CUDA and Vulkan backends, server with bundled web UI.
+	</longdescription>
+	<use>
+		<flag name="openssl">Use openssl to support HTTPS</flag>
+	</use>
+	<upstream>
+		<remote-id type="github">ggml-org/llama.cpp</remote-id>
+	</upstream>
+</pkgmetadata>
