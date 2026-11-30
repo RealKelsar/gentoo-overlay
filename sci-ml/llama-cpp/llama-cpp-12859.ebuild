@@ -54,7 +54,7 @@ src_prepare() {
 
 	# The web UI is a separate release asset that the server embeds.
 	mkdir -p "${S}"/tools/ui || die
-	cp -a "${WORKDIR}"/llama-${MY_TAG}-ui "${S}"/tools/ui/dist || die
+	cp -a "${WORKDIR}"/llama-${MY_TAG} "${S}"/tools/ui/dist || die
 }
 
 src_configure() {
