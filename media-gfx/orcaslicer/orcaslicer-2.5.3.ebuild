@@ -117,7 +117,7 @@ RDEPEND="
 	x11-libs/gtk+:3
 	x11-libs/libX11
 	x11-libs/pango
-	x11-libs/wxGTK:${WX_GTK_VER}=[X,curl,gstreamer,keyring,opengl,webkit]
+	x11-libs/wxGTK:${WX_GTK_VER}=[X,curl,egl,gstreamer,keyring,opengl,wayland,webkit]
 "
 DEPEND="${RDEPEND}
 	media-libs/qhull[static-libs]

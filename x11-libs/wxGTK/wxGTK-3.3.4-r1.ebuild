@@ -24,8 +24,8 @@ LICENSE="wxWinLL-3 GPL-2 doc? ( wxWinFDL-3 )"
 # so every release is its own subslot. verified 2026-10-11
 SLOT="${WXRELEASE}/$(ver_cut 1-3)"
 KEYWORDS="~amd64 ~arm64"
-IUSE="+X appindicator curl doc debug keyring gstreamer libnotify +lzma opengl pch sdl +spell test tiff wayland webkit webp"
-REQUIRED_USE="test? ( tiff ) tiff? ( X ) webp? ( X ) spell? ( X ) keyring? ( X )"
+IUSE="+X appindicator curl doc debug egl keyring gstreamer libnotify +lzma opengl pch sdl +spell test tiff wayland webkit webp"
+REQUIRED_USE="egl? ( opengl wayland ) test? ( tiff ) tiff? ( X ) webp? ( X ) spell? ( X ) keyring? ( X )"
 RESTRICT="!test? ( test )"
 
 RDEPEND="
@@ -61,6 +61,7 @@ RDEPEND="
 		opengl? (
 			virtual/opengl[${MULTILIB_USEDEP}]
 			wayland? ( dev-libs/wayland )
+			egl? ( media-libs/libglvnd[X,${MULTILIB_USEDEP}] )
 		)
 		spell? ( app-text/gspell:= )
 		tiff? ( media-libs/tiff:=[${MULTILIB_USEDEP}] )
@@ -120,9 +121,9 @@ multilib_src_configure() {
 		--disable-rpath
 	)
 
-	# Default to GLX: PrusaSlicer lacks EGL support (PrusaSlicer#9774), pending
-	# wxWidgets#22325. Wayland applications can run via XWayland.
-	myeconfargs+=( "--disable-glcanvasegl" )
+	# GLX by default; USE=egl enables the native Wayland EGL GL canvas
+	# (OrcaSlicer builds its bundled wx with wxUSE_GLCANVAS_EGL=ON).
+	use egl && myeconfargs+=( --enable-glcanvasegl ) || myeconfargs+=( --disable-glcanvasegl )
 
 	# debug=max enables costly level-2 assertions; no separate debug libs exist.
 	use debug && myeconfargs+=( --enable-debug=max )
