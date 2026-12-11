@@ -2,9 +2,10 @@
 <!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
 <pkgmetadata>
   <maintainer type="person">
-    <email>iohann.s.titov@gmail.com</email>
-    <name>Ivan S. Titov</name>
+    <email>tetja@homelab.pet</email>
+    <name>tetja</name>
   </maintainer>
+  <!-- Ported from the stuff overlay (Ivan S. Titov); local changes by tetja. -->
   <longdescription>
     libjuice is a lightweight C implementation of Interactive Connectivity
     Establishment (ICE, RFC 8445) over UDP, with STUN and TURN client and

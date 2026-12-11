@@ -2,9 +2,10 @@
 <!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
 <pkgmetadata>
   <maintainer type="person">
-    <email>iohann.s.titov@gmail.com</email>
-    <name>Ivan S. Titov</name>
+    <email>tetja@homelab.pet</email>
+    <name>tetja</name>
   </maintainer>
+  <!-- Ported from the stuff overlay (Ivan S. Titov); local changes by tetja. -->
   <longdescription lang="en">
     Overlay fork providing a 3.3-gtk3 SLOT of wxGTK (wxWidgets GTK build).
     ::gentoo carries only the 3.2-gtk3 slot as of 2026-06-20; this 3.3 slot
@@ -15,6 +16,7 @@
     wxwidgets.eclass (which accepts the 3.3-gtk3 SLOT).
   </longdescription>
   <use>
+    <flag name="egl">Build the native EGL GL canvas for Wayland (needs opengl and wayland)</flag>
     <flag name="appindicator">
       Use <pkg>dev-libs/libayatana-appindicator</pkg> for wxTaskBarIcon,
       which needs it to work under Wayland.

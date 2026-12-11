@@ -2,9 +2,10 @@
 <!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
 <pkgmetadata>
   <maintainer type="person">
-    <email>iohann.s.titov@gmail.com</email>
-    <name>Ivan S. Titov</name>
+    <email>tetja@homelab.pet</email>
+    <name>tetja</name>
   </maintainer>
+  <!-- Ported from the stuff overlay (Ivan S. Titov); local changes by tetja. -->
   <longdescription>
     libdatachannel is a standalone C/C++ implementation of WebRTC Data
     Channels, WebRTC Media Transport and WebSockets. It uses

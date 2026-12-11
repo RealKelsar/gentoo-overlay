@@ -2,9 +2,10 @@
 <!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
 <pkgmetadata>
   <maintainer type="person">
-    <email>iohann.s.titov@gmail.com</email>
-    <name>Ivan S. Titov</name>
+    <email>tetja@homelab.pet</email>
+    <name>tetja</name>
   </maintainer>
+  <!-- Ported from the stuff overlay (Ivan S. Titov); local changes by tetja. -->
   <upstream>
     <remote-id type="github">google/draco</remote-id>
   </upstream>
