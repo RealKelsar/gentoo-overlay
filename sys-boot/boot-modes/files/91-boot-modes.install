@@ -1,0 +1,19 @@
+#!/bin/sh
+# Part of sys-boot/boot-modes (homelab overlay).
+# kernel-install plugin: runs after 90-loaderentry.install, splits the entry into the two modes
+# and keeps the saved default on the same mode as the running system.
+command=$1 ver=$2
+root=${KERNEL_INSTALL_BOOT_ROOT:-/boot}
+token=${KERNEL_INSTALL_ENTRY_TOKEN:-$(cat /etc/machine-id)}
+case "$command" in
+  add)
+    /usr/libexec/boot-modes/make-entries "$root" "$token" "$ver" || exit $?
+    mode=desktop
+    grep -q 'systemd\.unit=ai-worker\.target' /proc/cmdline && mode=ai
+    bootctl set-default "$token-$ver-$mode.conf" >/dev/null 2>&1 || true
+    ;;
+  remove)
+    rm -f "$root/loader/entries/$token-$ver-desktop.conf" "$root/loader/entries/$token-$ver-ai.conf"
+    ;;
+esac
+exit 0

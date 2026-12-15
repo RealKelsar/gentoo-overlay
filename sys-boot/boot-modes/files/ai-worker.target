@@ -1,0 +1,9 @@
+# Part of sys-boot/boot-modes (homelab overlay). Do not edit.
+# Headless: multi-user.target plus whatever installs itself with WantedBy=ai-worker.target
+# (llama-server, llm-idle-check.timer). No display manager, so the GPU is free for the model.
+[Unit]
+Description=AI worker (headless LLM server, no desktop)
+Requires=multi-user.target
+After=multi-user.target
+Conflicts=graphical.target desktop.target
+AllowIsolate=yes

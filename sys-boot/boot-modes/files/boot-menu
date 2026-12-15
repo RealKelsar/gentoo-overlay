@@ -1,0 +1,25 @@
+#!/bin/bash
+# Part of sys-boot/boot-modes (homelab overlay).
+# Desktop launcher: pick what to boot next (one-shot), then restart. Runs as the logged-in user:
+# logind allows `systemctl reboot --boot-loader-entry=` for an active session without a password.
+set -u
+raw=$(busctl get-property org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager BootLoaderEntries 2>/dev/null) || raw=
+eval "ids=(${raw#as * })" 2>/dev/null || ids=()
+[ ${#ids[@]} -gt 0 ] || { kdialog --error "No boot loader entries visible. This system was not started by systemd-boot, so the next boot cannot be chosen here."; exit 1; }
+
+newest() { printf '%s\n' "${ids[@]}" | grep -- "-$1\.conf$" | sort -V | tail -1; }
+declare -a menu=()
+add() { [ -n "$1" ] && menu+=("$1" "$2"); }
+add "$(newest desktop)" "Desktop Session (Plasma, no LLM)"
+add "$(newest ai)"      "AI Worker (headless, llama-server)"
+for i in "${ids[@]}"; do
+  case "$i" in
+    auto-windows) add "$i" "Windows" ;;
+    refind.conf) add "$i" "rEFInd" ;;
+    auto-reboot-to-firmware-setup) add "$i" "Firmware setup (BIOS)" ;;
+  esac
+done
+
+choice=$(kdialog --title "Restart into..." --icon system-reboot --menu "Boot this entry on the next start only:" "${menu[@]}") || exit 0
+kdialog --title "Restart" --warningcontinuecancel "Restart now into: $choice?" || exit 0
+exec systemctl reboot --boot-loader-entry="$choice"

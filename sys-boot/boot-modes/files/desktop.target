@@ -1,0 +1,7 @@
+# Part of sys-boot/boot-modes (homelab overlay). Do not edit.
+[Unit]
+Description=Desktop session (SDDM autologin into Plasma, no LLM)
+Requires=graphical.target
+After=graphical.target
+Conflicts=ai-worker.target
+AllowIsolate=yes

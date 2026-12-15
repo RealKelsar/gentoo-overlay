@@ -1,0 +1,33 @@
+#!/bin/bash
+# Part of sys-boot/boot-modes (homelab overlay).
+# boot-repair [--dry-run]
+# Re-create the firmware boot entries after a firmware update, CMOS reset or Windows update wiped or reordered
+# them: systemd-boot (bootctl install), rEFInd, Windows Boot Manager, and BootOrder = systemd-boot first.
+# Does not touch the kernel entries; the saved default (boot-mode ai|desktop) lives in an EFI variable that a
+# firmware reset also clears, after which the loader.conf default (Desktop Session) applies.
+set -eu
+dry=0; [ "${1:-}" = "--dry-run" ] && dry=1
+esp=${BOOT_ROOT:-/boot}
+src=$(findmnt -no SOURCE "$esp")
+disk=/dev/$(lsblk -no PKNAME "$src" | head -1)
+part=$(cat "/sys/class/block/$(basename "$src")/partition")
+run() { echo "+ $*"; [ "$dry" = 1 ] || "$@"; }
+snap() { list=$(efibootmgr); }
+has() { grep -qiE "^Boot[0-9A-F]{4}\*? $1" <<<"$list"; }
+num() { sed -n "s/^Boot\([0-9A-F]\{4\}\)\*\? $1.*/\1/Ip" <<<"$list" | head -1; }
+
+echo "ESP: $src ($disk partition $part), mounted at $esp"
+snap
+has "Linux Boot Manager" || run bootctl install --esp-path="$esp"
+[ -f "$esp/EFI/refind/refind_x64.efi" ] && ! has "ReFind" &&
+  run efibootmgr -q -c -d "$disk" -p "$part" -L ReFind -l '\EFI\refind\refind_x64.efi'
+[ -f "$esp/EFI/Microsoft/Boot/bootmgfw.efi" ] && ! has "Windows Boot Manager" &&
+  run efibootmgr -q -c -d "$disk" -p "$part" -L "Windows Boot Manager" -l '\EFI\Microsoft\Boot\bootmgfw.efi'
+
+[ "$dry" = 1 ] || snap
+sdb=$(num "Linux Boot Manager")
+if [ -z "$sdb" ]; then echo "systemd-boot has no entry yet (dry run)"; exit 0; fi
+cur=$(sed -n 's/^BootOrder: //p' <<<"$list")
+want="$sdb"; for n in ${cur//,/ }; do [ "$n" = "$sdb" ] || want="$want,$n"; done
+if [ "$cur" != "$want" ]; then run efibootmgr -q -o "$want"; else echo "BootOrder already $cur"; fi
+[ "$dry" = 1 ] || efibootmgr | grep -E "^(BootOrder|Boot[0-9A-F]{4})"

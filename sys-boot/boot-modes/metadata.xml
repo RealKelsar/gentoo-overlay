@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>tetja@homelab.pet</email>
+	</maintainer>
+	<use>
+		<flag name="kde">Install the "Restart into..." launcher (needs kdialog)</flag>
+	</use>
+</pkgmetadata>

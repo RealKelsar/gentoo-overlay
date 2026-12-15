@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Restart into...
+GenericName=Choose next boot
+Comment=Pick Desktop Session, AI Worker, Windows or rEFInd for the next start
+Exec=/usr/bin/boot-menu
+Icon=system-reboot
+Terminal=false
+Categories=System;
+Keywords=reboot;boot;restart;windows;ai;

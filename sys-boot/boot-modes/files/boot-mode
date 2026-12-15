@@ -1,0 +1,43 @@
+#!/bin/bash
+# Part of sys-boot/boot-modes (homelab overlay).
+# boot-mode [status]            show running mode, saved default and the entries
+# boot-mode desktop|ai          make that mode the default and reboot into it (newest kernel)
+# boot-mode desktop|ai --no-reboot   only change the default
+# boot-mode regen               rebuild the mode entries from the installed ones
+set -eu
+root=${BOOT_ROOT:-/boot}
+dir=$root/loader/entries
+token=$(cat /etc/machine-id)
+
+running() { grep -q 'systemd\.unit=ai-worker\.target' /proc/cmdline && echo ai || echo desktop; }
+newest() { ls "$dir"/"$token"-*-"$1".conf 2>/dev/null | sed "s|.*/||" | sort -V | tail -1; }
+
+case "${1:-status}" in
+  status)
+    echo "running mode : $(running)  (target: $(systemctl get-default), active: $(systemctl is-active ai-worker.target desktop.target | paste -sd/))"
+    bootctl status 2>/dev/null | sed -n 's/^ *Default Boot Loader Entry: */default entry : /p;s/^ *Default Boot Loader Entry:/default entry :/p' | head -1
+    echo "entries:"; ls "$dir" | sed 's/^/  /'
+    ;;
+  desktop|ai)
+    mode=$1
+    id=$(newest "$mode")
+    [ -n "$id" ] || { echo "no $mode entry in $dir (run: boot-mode regen)" >&2; exit 1; }
+    bootctl set-default "$id"
+    if [ "${2:-}" = "--no-reboot" ]; then echo "default is now $id"; else
+      # The firmware may keep another loader (rEFInd) first in BootOrder and the one-shot entry is only read by
+      # systemd-boot, so boot systemd-boot explicitly once.
+      sdb=$(efibootmgr 2>/dev/null | sed -n 's/^Boot\([0-9A-Fa-f]\{4\}\)\*\? Linux Boot Manager.*/\1/p' | head -1)
+      [ -n "$sdb" ] && efibootmgr -n "$sdb" >/dev/null
+      echo "rebooting into $id (BootNext=${sdb:-unchanged})"; # --boot-loader-entry needs a system booted by systemd-boot; otherwise the saved default (set above) is used
+      systemctl reboot --boot-loader-entry="$id" 2>/dev/null || exec systemctl reboot
+    fi
+    ;;
+  regen)
+    for f in "$dir"/"$token"-*.conf; do
+      b=$(basename "$f" .conf); v=${b#"$token"-}; v=${v%-desktop}; v=${v%-ai}
+      echo "$v"
+    done | sort -u | while read -r v; do /usr/libexec/boot-modes/make-entries "$root" "$token" "$v"; done
+    ls "$dir"
+    ;;
+  *) sed -n '2,7p' "$0"; exit 2 ;;
+esac
