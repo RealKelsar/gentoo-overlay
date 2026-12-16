@@ -9,7 +9,8 @@ raw=$(busctl get-property org.freedesktop.login1 /org/freedesktop/login1 org.fre
 eval "ids=(${raw#as * })" 2>/dev/null || ids=()
 
 newest() { # UKI profile ids first (<uki>.efi@mode), BLS entries as fallback
-  local p; p=$(printf '%s\n' "${ids[@]}" | grep -E "\.efi@$1\$" | sort -V | tail -1)
+  local p; p=$(printf '%s\n' "${ids[@]}" | grep -E "\.efi@$1\$" | grep -v -- '-bin\.efi@' | sort -V | tail -1)
+  [ -n "$p" ] || p=$(printf '%s\n' "${ids[@]}" | grep -E "\.efi@$1\$" | sort -V | tail -1)
   [ -n "$p" ] || p=$(printf '%s\n' "${ids[@]}" | grep -E -- "-$1\.conf\$" | sort -V | tail -1)
   echo "$p"
 }

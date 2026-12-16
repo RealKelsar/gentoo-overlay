@@ -26,7 +26,7 @@ RDEPEND="
 src_install() {
 	# kernel-install plugin: joins the AI Worker profile into the UKI that installkernel (60-ukify) built
 	exeinto /usr/lib/kernel/install.d
-	doexe "${FILESDIR}"/61-boot-modes-profiles.install
+	doexe "${FILESDIR}"/61-boot-modes-profiles.install "${FILESDIR}"/95-boot-modes-default.install
 
 	dosbin "${FILESDIR}"/boot-mode "${FILESDIR}"/boot-repair "${FILESDIR}"/boot-mode-switch
 

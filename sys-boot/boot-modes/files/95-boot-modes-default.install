@@ -1,0 +1,7 @@
+#!/bin/sh
+# Part of sys-boot/boot-modes (homelab overlay).
+# A persistent default (LoaderEntryDefault) is an exact entry id; move it along when a kernel is added.
+[ "${1:-}" = add ] || exit 0
+[ "${KERNEL_INSTALL_LAYOUT:-}" = uki ] || exit 0
+/usr/sbin/boot-mode refresh || echo "boot-mode refresh failed, check the default boot entry" >&2
+exit 0

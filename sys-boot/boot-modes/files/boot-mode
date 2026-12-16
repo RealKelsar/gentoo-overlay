@@ -9,9 +9,10 @@ set -eu
 
 running() { grep -q 'systemd\.unit=ai-worker\.target' /proc/cmdline && echo ai || echo desktop; }
 entry_ids() { bootctl list --json=short 2>/dev/null | python3 -c 'import json,sys; print("\n".join(e["id"] for e in json.load(sys.stdin)))'; }
-newest() {
+newest() { # self-built kernels first: with Secure Boot, -bin kernels cannot load out-of-tree modules
   local ids pick; ids=$(entry_ids)
-  pick=$(grep -E "\.efi@$1\$" <<<"$ids" | sort -V | tail -1 || true)
+  pick=$(grep -E "\.efi@$1\$" <<<"$ids" | grep -v -- '-bin\.efi@' | sort -V | tail -1 || true)
+  [ -n "$pick" ] || pick=$(grep -E "\.efi@$1\$" <<<"$ids" | sort -V | tail -1 || true)
   [ -n "$pick" ] || pick=$(grep -E -- "-$1\.conf\$" <<<"$ids" | sort -V | tail -1 || true)
   echo "$pick"
 }
@@ -21,6 +22,13 @@ case "${1:-status}" in
     echo "running mode : $(running)  (target: $(systemctl get-default), active: $(systemctl is-active ai-worker.target desktop.target | paste -sd/))"
     echo "default entry: $(bootctl status 2>/dev/null | sed -n '/Default Boot Loader Entry/,/id:/s/^ *id: *//p' | head -1)"
     echo "entries:"; entry_ids | sed 's/^/  /'
+    ;;
+  refresh)
+    # move a persistent default to the newest kernel, keeping its mode (called by kernel-install)
+    cur=$(cat /sys/firmware/efi/efivars/LoaderEntryDefault-4a67b082-0a4c-41cf-b6c7-440b29bb8c4f 2>/dev/null | tail -c +5 | tr -d '\0' || true)
+    case "$cur" in *@ai|*-ai.conf) mode=ai ;; *@desktop|*-desktop.conf) mode=desktop ;; *) exit 0 ;; esac
+    id=$(newest "$mode")
+    if [ -n "$id" ] && [ "$id" != "$cur" ]; then bootctl set-default "$id"; echo "default is now $id"; fi
     ;;
   desktop|ai)
     mode=$1

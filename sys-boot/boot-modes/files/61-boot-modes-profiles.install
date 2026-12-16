@@ -32,6 +32,11 @@ for f in "$stage"/microcode*; do [ -e "$f" ] && args+=(--initrd "$f"); done
 for f in "$@"; do args+=(--initrd "$f"); done
 for f in "$stage"/initrd*; do [ -e "$f" ] && args+=(--initrd "$f"); done
 
-"$ukify" build --config "$conf" --linux "$kimage" --uname "$ver" "${args[@]}" \
+# menu title: systemd-boot shows PRETTY_NAME plus the profile title
+name=${ver%%-*}; [[ $ver == *-bin ]] && name+=" bin"
+grep -v '^PRETTY_NAME=' /etc/os-release > "$tmp/os-release"
+echo "PRETTY_NAME=\"Gentoo $name\"" >> "$tmp/os-release"
+
+"$ukify" build --config "$conf" --os-release "@$tmp/os-release" --linux "$kimage" --uname "$ver" "${args[@]}" \
     --join-profile "$tmp/ai.efi" --output "$tmp/uki.efi" >/dev/null
 mv -f "$tmp/uki.efi" "$stage/uki.efi"
