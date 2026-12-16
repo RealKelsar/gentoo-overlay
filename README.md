@@ -8,9 +8,28 @@ machines only.
 
 | Package | Notes |
 |---|---|
-| `sci-ml/llama-cpp` | versioned by upstream build number (`llama-cpp-12859` = tag `b12859`) |
+| `sci-ml/llama-cpp` | versioned by upstream build number (`llama-cpp-13171` = tag `b13171`); two versions are kept side by side |
 | `x11-misc/dashpunk` | Corsair Xeneon Edge dashboard |
+| `sys-boot/boot-modes` | Desktop Session / AI Worker boot modes for systemd-boot (see below) |
 | `media-gfx/orcaslicer` | source build, needs the ported packages below |
+
+## sys-boot/boot-modes
+
+Everything ships from `files/` (no `SRC_URI`), so a script change is an edit there plus a new Manifest. It needs
+`sys-kernel/installkernel[uki,ukify]` and `sys-apps/systemd[boot,ukify]`.
+
+- `61-boot-modes-profiles.install`: kernel-install plugin, runs after installkernel's `60-ukify.install` and joins an
+  `ai` profile into the UKI, so systemd-boot lists `<uki>.efi@desktop` and `<uki>.efi@ai`
+- `desktop.target`, `ai-worker.target`: the two modes (`llama-server` installs itself into `ai-worker.target`)
+- `boot-mode` (persistent mode, reboots), `boot-mode-switch` + `boot-mode-switch@.service` (live switch, no
+  reboot), `boot-repair` (re-create firmware boot entries from Linux)
+- USE `kde`: `boot-menu` and its `.desktop` file, the "Restart into..." launcher (kdialog; graceful Plasma restart)
+- `restore-systemd-boot.ps1`: the same repair for Windows, installed to `/usr/share/boot-modes/`
+- No `@` in names under `files/` (Manifest rejects it): `boot-mode-switch.service` is installed with
+  `systemd_newunit` as `boot-mode-switch@.service`
+
+Configuration (`/etc/kernel/uki.conf`, SDDM autologin, `loader.conf`, the polkit rule) is not part of the package; the
+infra repo's `boot_modes` role deploys it, and `docs/operations/boot-modes.md` there describes the whole setup.
 
 ## Usage
 
@@ -19,7 +38,7 @@ machines only.
 [homelab]
 location = /var/db/repos/homelab
 sync-type = git
-sync-uri = https://github.com/<user>/gentoo-overlay.git
+sync-uri = https://gitea.homelab.pet/tetja/gentoo-overlay.git
 auto-sync = yes
 ```
 
