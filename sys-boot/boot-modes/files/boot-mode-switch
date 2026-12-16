@@ -1,0 +1,35 @@
+#!/bin/bash
+# Part of sys-boot/boot-modes (homelab overlay).
+# boot-mode-switch desktop|ai    switch the running system between the two modes without a reboot.
+# Started as boot-mode-switch@<mode>.service (root, detached from the desktop session).
+#   ai:      end the graphical session gracefully (Plasma saves the session), stop SDDM, start ai-worker.target
+#   desktop: stop llama-server and the idle timer (frees the GPU), start desktop.target (SDDM autologin)
+# No `systemctl isolate`: that would also stop user@UID (linger) and with it the user services.
+set -eu
+mode=${1:?usage: boot-mode-switch desktop|ai}
+
+case "$mode" in
+  ai)
+    # graphical sessions (wayland/x11) of any user, ended through Plasma so session restore stays intact
+    while read -r sid; do
+      [ -n "$sid" ] || continue
+      uid=$(loginctl show-session "$sid" -p User --value)
+      user=$(id -nu "$uid")
+      echo "logout of session $sid ($user)"
+      runuser -u "$user" -- env XDG_RUNTIME_DIR="/run/user/$uid" DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" \
+        busctl --user call org.kde.Shutdown /Shutdown org.kde.Shutdown logout || true
+      for _ in $(seq 1 60); do
+        [ "$(loginctl show-session "$sid" -p State --value 2>/dev/null || echo closing)" = active ] || break
+        sleep 1
+      done
+    done < <(loginctl list-sessions --no-legend | while read -r s _ _ seat _; do
+               t=$(loginctl show-session "$s" -p Type --value); [ "$t" = wayland ] || [ "$t" = x11 ] && echo "$s"; done)
+    systemctl stop sddm.service
+    systemctl start ai-worker.target
+    ;;
+  desktop)
+    systemctl stop llm-idle-check.timer llama-server.service 2>/dev/null || true
+    systemctl start desktop.target
+    ;;
+  *) echo "usage: boot-mode-switch desktop|ai" >&2; exit 2 ;;
+esac

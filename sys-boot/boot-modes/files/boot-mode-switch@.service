@@ -1,0 +1,8 @@
+# Part of sys-boot/boot-modes (homelab overlay).
+[Unit]
+Description=Switch to boot mode %i without a reboot
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/boot-mode-switch %i
+TimeoutStartSec=180

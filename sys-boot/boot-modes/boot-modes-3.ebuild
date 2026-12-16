@@ -28,9 +28,9 @@ src_install() {
 	exeinto /usr/lib/kernel/install.d
 	doexe "${FILESDIR}"/61-boot-modes-profiles.install
 
-	dosbin "${FILESDIR}"/boot-mode "${FILESDIR}"/boot-repair
+	dosbin "${FILESDIR}"/boot-mode "${FILESDIR}"/boot-repair "${FILESDIR}"/boot-mode-switch
 
-	systemd_dounit "${FILESDIR}"/desktop.target "${FILESDIR}"/ai-worker.target
+	systemd_dounit "${FILESDIR}"/desktop.target "${FILESDIR}"/ai-worker.target "${FILESDIR}"/boot-mode-switch@.service
 
 	if use kde; then
 		dobin "${FILESDIR}"/boot-menu
@@ -45,6 +45,7 @@ src_install() {
 
 pkg_postinst() {
 	elog "Needs /etc/kernel/uki.conf with Profile=@/usr/share/${PN}/desktop.profile and Cmdline=@/etc/kernel/cmdline."
+	elog "boot-menu (USE kde) and its mode switch need a polkit rule that lets the user start boot-mode-switch@*.service (Ansible role boot_modes)."
 	elog "A new kernel then gets one UKI with two profiles (entries <uki>@desktop and <uki>@ai)."
 	elog "boot-mode desktop|ai      persistent mode (also reboots), boot-repair restores the firmware entries from Linux."
 	elog "From Windows: /usr/share/${PN}/restore-systemd-boot.ps1 (copy it to the ESP, run as administrator)."
