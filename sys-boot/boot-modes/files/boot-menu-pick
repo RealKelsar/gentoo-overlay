@@ -1,0 +1,30 @@
+#!/usr/bin/python3
+# Part of sys-boot/boot-modes (homelab overlay).
+# boot-menu-pick <tag> <label> ...   list dialog; prints the tag of the entry accepted by double-click, Enter or OK.
+# Exists because kdialog --menu only accepts through the OK button. Exit code 1 on cancel.
+import sys
+
+from PyQt6 import QtCore, QtGui, QtWidgets as W
+
+tags, labels = sys.argv[1::2], sys.argv[2::2]
+app = W.QApplication(sys.argv[:1])
+app.setDesktopFileName("boot-menu")
+dlg = W.QDialog()
+dlg.setWindowTitle("Restart into...")
+dlg.setWindowIcon(QtGui.QIcon.fromTheme("system-reboot"))
+box = W.QVBoxLayout(dlg)
+box.addWidget(W.QLabel("Next boot is a one-shot; the switch entries keep the machine running:"))
+lst = W.QListWidget()
+lst.addItems(labels)
+lst.setCurrentRow(0)
+box.addWidget(lst)
+buttons = W.QDialogButtonBox(W.QDialogButtonBox.StandardButton.Ok | W.QDialogButtonBox.StandardButton.Cancel)
+box.addWidget(buttons)
+buttons.accepted.connect(dlg.accept)
+buttons.rejected.connect(dlg.reject)
+lst.itemDoubleClicked.connect(lambda _: dlg.accept())
+dlg.resize(460, 300)
+lst.setFocus(QtCore.Qt.FocusReason.OtherFocusReason)
+if dlg.exec() != W.QDialog.DialogCode.Accepted or lst.currentRow() < 0:
+    sys.exit(1)
+print(tags[lst.currentRow()])

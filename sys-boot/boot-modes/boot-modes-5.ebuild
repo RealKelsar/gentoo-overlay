@@ -20,7 +20,10 @@ RDEPEND="
 	sys-devel/binutils
 	sys-apps/util-linux
 	sys-boot/efibootmgr
-	kde? ( kde-apps/kdialog )
+	kde? (
+		dev-python/pyqt6[gui,widgets]
+		kde-apps/kdialog
+	)
 "
 
 src_install() {
@@ -36,6 +39,8 @@ src_install() {
 
 	if use kde; then
 		dobin "${FILESDIR}"/boot-menu
+		exeinto /usr/libexec/${PN}
+		doexe "${FILESDIR}"/boot-menu-pick
 		insinto /usr/share/applications
 		doins "${FILESDIR}"/boot-menu.desktop
 	fi

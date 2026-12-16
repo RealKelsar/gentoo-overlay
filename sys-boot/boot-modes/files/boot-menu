@@ -33,16 +33,26 @@ if [ ${#ids[@]} -gt 0 ]; then
 fi
 [ ${#menu[@]} -gt 0 ] || { kdialog --error "Nothing to choose from."; exit 1; }
 
-choice=$(kdialog --title "Restart into..." --icon system-reboot --menu "Next boot is a one-shot; the switch entries keep the machine running:" "${menu[@]}") || exit 0
+choice=$(/usr/libexec/boot-modes/boot-menu-pick "${menu[@]}") || exit 0
+label=
+for ((n = 0; n < ${#menu[@]}; n += 2)); do [ "${menu[n]}" = "$choice" ] && label=${menu[n+1]}; done
 case "$choice" in
   switch:*)
     mode=${choice#switch:}
-    kdialog --title "Switch mode" --warningcontinuecancel "Switch to $mode now? The desktop session is ended (saved) when going to AI Worker; llama-server stops when going to Desktop." || exit 0
+    if [ "$mode" = ai ]; then text="Switch to AI Worker now?
+
+Your desktop session is saved and closed, and llama-server starts. No reboot."
+    else text="Switch to Desktop Session now?
+
+llama-server stops and frees the GPU, and Plasma starts. No reboot."; fi
+    kdialog --title "Switch mode" --warningcontinuecancel "$text" || exit 0
     exec systemctl start --no-block "boot-mode-switch@$mode.service"
     ;;
   boot:*)
     id=${choice#boot:}
-    kdialog --title "Restart" --warningcontinuecancel "Restart now into: $id?" || exit 0
+    kdialog --title "Restart" --warningcontinuecancel "$label now?
+
+Your session is saved and closed first. This applies to the next boot only." || exit 0
     busctl call org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager SetRebootToBootLoaderEntry s "$id" || {
       kdialog --error "Could not set the next boot entry."; exit 1; }
     # graceful: Plasma saves and ends the session, then reboots; plain reboot only if Plasma is not there
