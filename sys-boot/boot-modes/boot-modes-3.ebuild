@@ -30,7 +30,9 @@ src_install() {
 
 	dosbin "${FILESDIR}"/boot-mode "${FILESDIR}"/boot-repair "${FILESDIR}"/boot-mode-switch
 
-	systemd_dounit "${FILESDIR}"/desktop.target "${FILESDIR}"/ai-worker.target "${FILESDIR}"/boot-mode-switch@.service
+	systemd_dounit "${FILESDIR}"/desktop.target "${FILESDIR}"/ai-worker.target
+	# template unit: the "@" cannot be part of a name in files/ (Manifest)
+	systemd_newunit "${FILESDIR}"/boot-mode-switch.service boot-mode-switch@.service
 
 	if use kde; then
 		dobin "${FILESDIR}"/boot-menu
