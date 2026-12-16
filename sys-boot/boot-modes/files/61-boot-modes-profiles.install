@@ -1,0 +1,37 @@
+#!/bin/bash
+# Part of sys-boot/boot-modes (homelab overlay).
+# kernel-install plugin, runs after installkernel's 60-ukify.install (layout=uki): rebuilds the staged UKI with a
+# second profile, so systemd-boot lists "Desktop Session" (profile `desktop`, from /etc/kernel/uki.conf) and
+# "AI Worker" (profile `ai`, systemd.unit=ai-worker.target) as two entries of the same signed image.
+# ukify has no config key for joined profiles, hence this plugin.
+set -eu
+command=${1:-}; ver=${2:-}; kimage=${4:-}
+[ "$command" = add ] || exit 0
+[ "${KERNEL_INSTALL_LAYOUT:-}" = uki ] || exit 0
+stage=${KERNEL_INSTALL_STAGING_AREA:?}
+[ -f "$stage/uki.efi" ] || exit 0
+shift 4 || true
+
+ukify=${KERNEL_INSTALL_UKIFY:-/usr/lib/systemd/ukify}
+stub=${KERNEL_INSTALL_BOOT_STUB:-/usr/lib/systemd/boot/efi/linuxx64.efi.stub}
+conf=${KERNEL_INSTALL_CONF_ROOT:-/etc/kernel}/uki.conf
+share=${BOOT_MODES_SHARE:-/usr/share/boot-modes}
+[ -r "$conf" ] || conf=/usr/lib/kernel/uki.conf
+cmdfile=${KERNEL_INSTALL_CONF_ROOT:-/etc/kernel}/cmdline
+
+tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+cmdline=$(grep -v '^#' "$cmdfile" | tr '\n' ' ')
+
+# the profile binary must start with .profile: take the stub without its .sbat
+objcopy --remove-section .sbat "$stub" "$tmp/stub"
+"$ukify" build --stub "$tmp/stub" --cmdline "$cmdline systemd.unit=ai-worker.target" \
+    --profile "@$share/ai.profile" --output "$tmp/ai.efi" >/dev/null
+
+args=()
+for f in "$stage"/microcode*; do [ -e "$f" ] && args+=(--initrd "$f"); done
+for f in "$@"; do args+=(--initrd "$f"); done
+for f in "$stage"/initrd*; do [ -e "$f" ] && args+=(--initrd "$f"); done
+
+"$ukify" build --config "$conf" --linux "$kimage" --uname "$ver" "${args[@]}" \
+    --join-profile "$tmp/ai.efi" --output "$tmp/uki.efi" >/dev/null
+mv -f "$tmp/uki.efi" "$stage/uki.efi"

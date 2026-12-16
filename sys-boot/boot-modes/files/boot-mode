@@ -1,43 +1,41 @@
 #!/bin/bash
 # Part of sys-boot/boot-modes (homelab overlay).
-# boot-mode [status]            show running mode, saved default and the entries
-# boot-mode desktop|ai          make that mode the default and reboot into it (newest kernel)
+# boot-mode [status]                 running mode, default entry, all entries
+# boot-mode desktop|ai               make that mode the default and reboot into it (newest kernel)
 # boot-mode desktop|ai --no-reboot   only change the default
-# boot-mode regen               rebuild the mode entries from the installed ones
+# Modes are UKI profiles (<uki>.efi@desktop / <uki>.efi@ai); older BLS entries (...-desktop.conf / ...-ai.conf)
+# are used when no UKI exists.
 set -eu
-root=${BOOT_ROOT:-/boot}
-dir=$root/loader/entries
-token=$(cat /etc/machine-id)
 
 running() { grep -q 'systemd\.unit=ai-worker\.target' /proc/cmdline && echo ai || echo desktop; }
-newest() { ls "$dir"/"$token"-*-"$1".conf 2>/dev/null | sed "s|.*/||" | sort -V | tail -1; }
+entry_ids() { bootctl list --json=short 2>/dev/null | python3 -c 'import json,sys; print("\n".join(e["id"] for e in json.load(sys.stdin)))'; }
+newest() {
+  local ids pick; ids=$(entry_ids)
+  pick=$(grep -E "\.efi@$1\$" <<<"$ids" | sort -V | tail -1 || true)
+  [ -n "$pick" ] || pick=$(grep -E -- "-$1\.conf\$" <<<"$ids" | sort -V | tail -1 || true)
+  echo "$pick"
+}
 
 case "${1:-status}" in
   status)
     echo "running mode : $(running)  (target: $(systemctl get-default), active: $(systemctl is-active ai-worker.target desktop.target | paste -sd/))"
-    bootctl status 2>/dev/null | sed -n 's/^ *Default Boot Loader Entry: */default entry : /p;s/^ *Default Boot Loader Entry:/default entry :/p' | head -1
-    echo "entries:"; ls "$dir" | sed 's/^/  /'
+    echo "default entry: $(bootctl status 2>/dev/null | sed -n '/Default Boot Loader Entry/,/id:/s/^ *id: *//p' | head -1)"
+    echo "entries:"; entry_ids | sed 's/^/  /'
     ;;
   desktop|ai)
     mode=$1
     id=$(newest "$mode")
-    [ -n "$id" ] || { echo "no $mode entry in $dir (run: boot-mode regen)" >&2; exit 1; }
+    [ -n "$id" ] || { echo "no $mode entry found (kernel-install add <version> builds the UKI)" >&2; exit 1; }
     bootctl set-default "$id"
     if [ "${2:-}" = "--no-reboot" ]; then echo "default is now $id"; else
       # The firmware may keep another loader (rEFInd) first in BootOrder and the one-shot entry is only read by
       # systemd-boot, so boot systemd-boot explicitly once.
       sdb=$(efibootmgr 2>/dev/null | sed -n 's/^Boot\([0-9A-Fa-f]\{4\}\)\*\? Linux Boot Manager.*/\1/p' | head -1)
       [ -n "$sdb" ] && efibootmgr -n "$sdb" >/dev/null
-      echo "rebooting into $id (BootNext=${sdb:-unchanged})"; # --boot-loader-entry needs a system booted by systemd-boot; otherwise the saved default (set above) is used
+      echo "rebooting into $id (BootNext=${sdb:-unchanged})"
+      # --boot-loader-entry needs a system booted by systemd-boot; otherwise the saved default (set above) is used
       systemctl reboot --boot-loader-entry="$id" 2>/dev/null || exec systemctl reboot
     fi
     ;;
-  regen)
-    for f in "$dir"/"$token"-*.conf; do
-      b=$(basename "$f" .conf); v=${b#"$token"-}; v=${v%-desktop}; v=${v%-ai}
-      echo "$v"
-    done | sort -u | while read -r v; do /usr/libexec/boot-modes/make-entries "$root" "$token" "$v"; done
-    ls "$dir"
-    ;;
-  *) sed -n '2,7p' "$0"; exit 2 ;;
+  *) sed -n '3,6p' "$0"; exit 2 ;;
 esac

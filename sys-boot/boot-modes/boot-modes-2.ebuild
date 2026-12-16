@@ -5,7 +5,7 @@ EAPI=8
 
 inherit systemd
 
-DESCRIPTION="Desktop Session / AI Worker boot modes for systemd-boot (targets, kernel-install hook, helpers)"
+DESCRIPTION="Desktop Session / AI Worker boot modes as UKI profiles for systemd-boot (targets, kernel-install hook, helpers)"
 HOMEPAGE="https://gitea.homelab.pet/tetja/infra"
 S="${WORKDIR}"
 
@@ -15,19 +15,18 @@ KEYWORDS="~amd64"
 IUSE="kde"
 
 RDEPEND="
-	sys-apps/systemd[boot]
+	sys-apps/systemd[boot,ukify]
+	sys-kernel/installkernel[uki,ukify]
+	sys-devel/binutils
 	sys-apps/util-linux
 	sys-boot/efibootmgr
 	kde? ( kde-apps/kdialog )
 "
 
 src_install() {
-	# kernel-install plugin: splits the entry of every new kernel into the two modes
+	# kernel-install plugin: joins the AI Worker profile into the UKI that installkernel (60-ukify) built
 	exeinto /usr/lib/kernel/install.d
-	doexe "${FILESDIR}"/91-boot-modes.install
-
-	exeinto /usr/libexec/${PN}
-	doexe "${FILESDIR}"/make-entries
+	doexe "${FILESDIR}"/61-boot-modes-profiles.install
 
 	dosbin "${FILESDIR}"/boot-mode "${FILESDIR}"/boot-repair
 
@@ -41,11 +40,12 @@ src_install() {
 
 	# For Windows: puts systemd-boot back in front after a Windows or firmware update.
 	insinto /usr/share/${PN}
-	doins "${FILESDIR}"/restore-systemd-boot.ps1
+	doins "${FILESDIR}"/restore-systemd-boot.ps1 "${FILESDIR}"/desktop.profile "${FILESDIR}"/ai.profile
 }
 
 pkg_postinst() {
-	elog "Run 'boot-mode regen' once to split the existing kernel entries into Desktop Session and AI Worker."
+	elog "Needs /etc/kernel/uki.conf with Profile=@/usr/share/${PN}/desktop.profile and Cmdline=@/etc/kernel/cmdline."
+	elog "A new kernel then gets one UKI with two profiles (entries <uki>@desktop and <uki>@ai)."
 	elog "boot-mode desktop|ai      persistent mode (also reboots), boot-repair restores the firmware entries from Linux."
 	elog "From Windows: /usr/share/${PN}/restore-systemd-boot.ps1 (copy it to the ESP, run as administrator)."
 }

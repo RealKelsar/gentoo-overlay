@@ -7,7 +7,11 @@ raw=$(busctl get-property org.freedesktop.login1 /org/freedesktop/login1 org.fre
 eval "ids=(${raw#as * })" 2>/dev/null || ids=()
 [ ${#ids[@]} -gt 0 ] || { kdialog --error "No boot loader entries visible. This system was not started by systemd-boot, so the next boot cannot be chosen here."; exit 1; }
 
-newest() { printf '%s\n' "${ids[@]}" | grep -- "-$1\.conf$" | sort -V | tail -1; }
+newest() { # UKI profile ids first (<uki>.efi@mode), BLS entries as fallback
+  local p; p=$(printf '%s\n' "${ids[@]}" | grep -E "\.efi@$1\$" | sort -V | tail -1)
+  [ -n "$p" ] || p=$(printf '%s\n' "${ids[@]}" | grep -E -- "-$1\.conf\$" | sort -V | tail -1)
+  echo "$p"
+}
 declare -a menu=()
 add() { [ -n "$1" ] && menu+=("$1" "$2"); }
 add "$(newest desktop)" "Desktop Session (Plasma, no LLM)"
