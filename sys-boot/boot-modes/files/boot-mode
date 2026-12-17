@@ -9,7 +9,22 @@
 set -eu
 
 running() { grep -q 'systemd\.unit=ai-worker\.target' /proc/cmdline && echo ai || echo desktop; }
-entry_ids() { bootctl list --json=short 2>/dev/null | python3 -c 'import json,sys; print("\n".join(e["id"] for e in json.load(sys.stdin)))'; }
+# bootctl needs root to read the ESP; without root (status) logind's list does the same job
+entry_ids() {
+  local out
+  if out=$(bootctl list --json=short 2>/dev/null) && [ -n "$out" ]; then
+    python3 -c 'import json,sys; print("\n".join(e["id"] for e in json.load(sys.stdin)))' <<<"$out"
+  else
+    out=$(busctl get-property org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager BootLoaderEntries 2>/dev/null) || return 0
+    eval "set -- ${out#as * }"; printf '%s\n' "$@"
+  fi
+}
+default_id() { # the EFI variable is world-readable, bootctl status is not
+  local f=/sys/firmware/efi/efivars/LoaderEntryDefault-4a67b082-0a4c-41cf-b6c7-440b29bb8c4f
+  if [ -r "$f" ]; then tail -c +5 "$f" | tr -d '\0'
+  else bootctl status 2>/dev/null | sed -n '/Default Boot Loader Entry/,/id:/s/^ *id: *//p' | head -1; fi
+}
+need_root() { [ "$(id -u)" = 0 ] || exec sudo -- "$0" "$@"; }
 newest() { # self-built kernels first: with Secure Boot, -bin kernels cannot load out-of-tree modules
   local ids pick; ids=$(entry_ids)
   pick=$(grep -E "\.efi@$1\$" <<<"$ids" | grep -v -- '-bin\.efi@' | sort -V | tail -1 || true)
@@ -32,10 +47,11 @@ reboot_into() {
 case "${1:-status}" in
   status)
     echo "running mode : $(running)  (target: $(systemctl get-default), active: $(systemctl is-active ai-worker.target desktop.target | paste -sd/))"
-    echo "default entry: $(bootctl status 2>/dev/null | sed -n '/Default Boot Loader Entry/,/id:/s/^ *id: *//p' | head -1)"
+    echo "default entry: $(default_id)"
     echo "entries:"; entry_ids | sed 's/^/  /'
     ;;
   refresh)
+    need_root "$@"
     # move a persistent default to the newest kernel, keeping its mode (called by kernel-install)
     cur=$(cat /sys/firmware/efi/efivars/LoaderEntryDefault-4a67b082-0a4c-41cf-b6c7-440b29bb8c4f 2>/dev/null | tail -c +5 | tr -d '\0' || true)
     case "$cur" in *@ai|*-ai.conf) mode=ai ;; *@desktop|*-desktop.conf) mode=desktop ;; *) exit 0 ;; esac
@@ -43,6 +59,7 @@ case "${1:-status}" in
     if [ -n "$id" ] && [ "$id" != "$cur" ]; then bootctl set-default "$id"; echo "default is now $id"; fi
     ;;
   desktop|ai)
+    need_root "$@"
     mode=$1
     id=$(newest "$mode")
     [ -n "$id" ] || { echo "no $mode entry found (kernel-install add <version> builds the UKI)" >&2; exit 1; }
@@ -50,7 +67,9 @@ case "${1:-status}" in
     if [ "${2:-}" = "--no-reboot" ]; then echo "default is now $id"; else reboot_into "$id"; fi
     ;;
   windows|refind|firmware)
+    need_root "$@"
     case $1 in windows) id=auto-windows ;; refind) id=refind.conf ;; firmware) id=auto-reboot-to-firmware-setup ;; esac
+    [ -n "$(entry_ids)" ] || { echo "cannot list the boot entries (booted without systemd-boot?)" >&2; exit 1; }
     entry_ids | grep -qxF "$id" || { echo "no entry '$id' known to systemd-boot (see: boot-mode status)" >&2; exit 1; }
     if [ "${2:-}" = "--no-reboot" ]; then bootctl set-oneshot "$id" && echo "next boot only: $id (default unchanged)"
     else reboot_into "$id"; fi
