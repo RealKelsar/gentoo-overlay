@@ -3,6 +3,7 @@
 # boot-mode [status]                 running mode, default entry, all entries
 # boot-mode desktop|ai               make that mode the default and reboot into it (newest kernel)
 # boot-mode desktop|ai --no-reboot   only change the default
+# boot-mode windows|refind|firmware  boot that ONCE (the default stays), then reboot; --no-reboot only arms it
 # Modes are UKI profiles (<uki>.efi@desktop / <uki>.efi@ai); older BLS entries (...-desktop.conf / ...-ai.conf)
 # are used when no UKI exists.
 set -eu
@@ -15,6 +16,17 @@ newest() { # self-built kernels first: with Secure Boot, -bin kernels cannot loa
   [ -n "$pick" ] || pick=$(grep -E "\.efi@$1\$" <<<"$ids" | sort -V | tail -1 || true)
   [ -n "$pick" ] || pick=$(grep -E -- "-$1\.conf\$" <<<"$ids" | sort -V | tail -1 || true)
   echo "$pick"
+}
+
+# The firmware may keep another loader (rEFInd) first in BootOrder and the one-shot entry is only read by
+# systemd-boot, so boot systemd-boot explicitly once.
+reboot_into() {
+  local id=$1 sdb
+  sdb=$(efibootmgr 2>/dev/null | sed -n 's/^Boot\([0-9A-Fa-f]\{4\}\)\*\? Linux Boot Manager.*/\1/p' | head -1)
+  [ -n "$sdb" ] && efibootmgr -n "$sdb" >/dev/null
+  echo "rebooting into $id (BootNext=${sdb:-unchanged})"
+  # --boot-loader-entry needs a system booted by systemd-boot; otherwise the saved default (set above) is used
+  systemctl reboot --boot-loader-entry="$id" 2>/dev/null || exec systemctl reboot
 }
 
 case "${1:-status}" in
@@ -35,15 +47,13 @@ case "${1:-status}" in
     id=$(newest "$mode")
     [ -n "$id" ] || { echo "no $mode entry found (kernel-install add <version> builds the UKI)" >&2; exit 1; }
     bootctl set-default "$id"
-    if [ "${2:-}" = "--no-reboot" ]; then echo "default is now $id"; else
-      # The firmware may keep another loader (rEFInd) first in BootOrder and the one-shot entry is only read by
-      # systemd-boot, so boot systemd-boot explicitly once.
-      sdb=$(efibootmgr 2>/dev/null | sed -n 's/^Boot\([0-9A-Fa-f]\{4\}\)\*\? Linux Boot Manager.*/\1/p' | head -1)
-      [ -n "$sdb" ] && efibootmgr -n "$sdb" >/dev/null
-      echo "rebooting into $id (BootNext=${sdb:-unchanged})"
-      # --boot-loader-entry needs a system booted by systemd-boot; otherwise the saved default (set above) is used
-      systemctl reboot --boot-loader-entry="$id" 2>/dev/null || exec systemctl reboot
-    fi
+    if [ "${2:-}" = "--no-reboot" ]; then echo "default is now $id"; else reboot_into "$id"; fi
     ;;
-  *) sed -n '3,6p' "$0"; exit 2 ;;
+  windows|refind|firmware)
+    case $1 in windows) id=auto-windows ;; refind) id=refind.conf ;; firmware) id=auto-reboot-to-firmware-setup ;; esac
+    entry_ids | grep -qxF "$id" || { echo "no entry '$id' known to systemd-boot (see: boot-mode status)" >&2; exit 1; }
+    if [ "${2:-}" = "--no-reboot" ]; then bootctl set-oneshot "$id" && echo "next boot only: $id (default unchanged)"
+    else reboot_into "$id"; fi
+    ;;
+  *) sed -n '3,8p' "$0"; exit 2 ;;
 esac

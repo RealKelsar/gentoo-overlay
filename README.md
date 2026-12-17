@@ -21,7 +21,7 @@ Everything ships from `files/` (no `SRC_URI`), so a script change is an edit the
 - `61-boot-modes-profiles.install`: kernel-install plugin, runs after installkernel's `60-ukify.install` and joins an
   `ai` profile into the UKI, so systemd-boot lists `<uki>.efi@desktop` and `<uki>.efi@ai`
 - `desktop.target`, `ai-worker.target`: the two modes (`llama-server` installs itself into `ai-worker.target`)
-- `boot-mode` (persistent mode, reboots), `boot-mode-switch` + `boot-mode-switch@.service` (live switch, no
+- `boot-mode` (persistent mode, or one-shot `windows`/`refind`/`firmware`; reboots), `boot-mode-switch` + `boot-mode-switch@.service` (live switch, no
   reboot), `boot-repair` (re-create firmware boot entries from Linux)
 - USE `kde`: `boot-menu` and its `.desktop` file, the "Restart into..." launcher (kdialog; graceful Plasma restart)
 - `restore-systemd-boot.ps1`: the same repair for Windows, installed to `/usr/share/boot-modes/`
