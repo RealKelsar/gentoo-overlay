@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Boot integrity warning
+Exec=/usr/bin/boot-guard-notify
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=2
+NoDisplay=true

@@ -1,0 +1,15 @@
+# Part of sys-boot/boot-modes (homelab overlay).
+[Unit]
+Description=Boot integrity check (TPM-sealed secret bound to the Secure Boot state)
+Documentation=file:///usr/share/doc/boot-modes/
+After=tpm2.target local-fs.target systemd-tmpfiles-setup.service
+Before=sddm.service display-manager.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/boot-guard check
+TimeoutStartSec=60
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,9 @@
+#!/bin/sh
+# Part of sys-boot/boot-modes (homelab overlay). XDG autostart: warn after login when the boot integrity check failed.
+[ -e /run/boot-guard/failed ] || exit 0
+reason=$(cat /run/boot-guard/failed 2>/dev/null)
+exec kdialog --title "BOOT INTEGRITY CHECK FAILED" --error "The Secure Boot state is not the one this machine was sealed to.
+
+$reason
+
+Firmware, Secure Boot keys or settings may have changed (BIOS update, reset, tampering). Check the BIOS and 'boot-guard status'. When the new state is legitimate: sudo boot-guard seal."

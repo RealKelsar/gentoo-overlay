@@ -1,0 +1,109 @@
+#!/bin/bash
+# Part of sys-boot/boot-modes (homelab overlay).
+# Boot integrity tripwire. A random secret is sealed to the TPM with a policy on PCR 7 (Secure Boot state: keys, policy,
+# certificates used). If the machine boots in a different Secure Boot state, the TPM refuses to release it.
+#   boot-guard check    at boot (boot-guard.service): unseal; on failure: console banner, no SDDM autologin, warning greeter
+#   boot-guard seal     seal again to the CURRENT state (after you verified a legitimate change, e.g. a BIOS update)
+#   boot-guard status   sealed value, current value, last result
+#   boot-guard theme    (re)generate the warning greeter theme from Breeze
+# It does not protect the disk (FIDO2 still unlocks it); it makes a changed Secure Boot state loud.
+# Test hooks: BOOT_GUARD_CONF, BOOT_GUARD_RUN, BOOT_GUARD_PCRS, BOOT_GUARD_THEMES, BOOT_GUARD_CONSOLES, BOOT_GUARD_NOSLEEP.
+set -u
+conf=${BOOT_GUARD_CONF:-/etc/boot-guard}
+run=${BOOT_GUARD_RUN:-/run/boot-guard}
+pcrs=${BOOT_GUARD_PCRS:-7}
+themes=${BOOT_GUARD_THEMES:-/usr/share/sddm/themes}
+cred=$conf/secret.cred
+name=boot-guard
+
+pcr_value() { tpm2_pcrread -Q -o /dev/stdout "sha256:$1" 2>/dev/null | od -An -v -tx1 | tr -d ' \n'; echo; }
+
+banner() { # $1 = reason
+  local text; text=$(printf '\033[1;97;41m\n  ##################################################################\n  #  BOOT INTEGRITY CHECK FAILED                                    #\n  #  The Secure Boot state is not the one this machine was sealed   #\n  #  to. Firmware, Secure Boot keys or settings may have changed.   #\n  #  Do NOT type secrets until you know why.                        #\n  #  %-62s #\n  ##################################################################\n\033[0m\n' "$1")
+  for t in ${BOOT_GUARD_CONSOLES:-/dev/console /dev/tty1}; do [ -w "$t" ] && printf '%s\n' "$text" > "$t" 2>/dev/null; done
+  [ -n "${BOOT_GUARD_CONSOLES:-}" ] && return 0       # test mode: no plymouth, no wall
+  command -v plymouth >/dev/null && plymouth --ping 2>/dev/null && plymouth display-message --text="BOOT INTEGRITY CHECK FAILED: $1"
+  wall "boot-guard: BOOT INTEGRITY CHECK FAILED ($1)" 2>/dev/null || true
+}
+
+write_override() { # fail state: no autologin, warning greeter
+  printf '# Written by boot-guard: integrity check failed or did not run.\n[Autologin]\nUser=\nSession=\n\n[Theme]\nCurrent=boot-guard\n' > "$run/sddm-override.conf"
+}
+
+case "${1:-status}" in
+  check)
+    mkdir -p "$run" && chmod 755 "$run"
+    rm -f "$run/ok" "$run/failed"
+    write_override                       # fail closed: only a successful unseal replaces this
+    reason=
+    if [ ! -s "$cred" ]; then reason="not sealed yet: run boot-guard seal"
+    elif ! err=$(systemd-creds decrypt --name="$name" "$cred" - 2>&1 >/dev/null); then
+      reason="TPM refused the boot secret (Secure Boot state changed)"; logger -t boot-guard -p auth.crit "unseal failed: ${err##*$'\n'}"
+    fi
+    if [ -z "$reason" ]; then
+      printf '# Written by boot-guard: integrity check passed.\n' > "$run/sddm-override.conf"
+      : > "$run/ok"; logger -t boot-guard "integrity check passed (PCR 7 matches the sealed state)"; exit 0
+    fi
+    echo "$reason" > "$run/failed"; logger -t boot-guard -p auth.crit "INTEGRITY CHECK FAILED: $reason"
+    banner "$reason"; [ -n "${BOOT_GUARD_NOSLEEP:-}" ] || sleep 10
+    exit 1
+    ;;
+  seal)
+    [ "$(id -u)" = 0 ] || { echo "run as root" >&2; exit 1; }
+    mkdir -p "$conf"
+    new=$(mktemp "$conf/.secret.XXXXXX")
+    head -c 32 /dev/urandom | systemd-creds encrypt --name="$name" --with-key=tpm2 --tpm2-pcrs="$pcrs" - "$new" || { rm -f "$new"; exit 1; }
+    mv -f "$new" "$cred"; chmod 600 "$cred"
+    pcr_value "$pcrs" > "$conf/sealed-pcr.txt" 2>/dev/null || true
+    echo "sealed to PCR $pcrs: $(pcr_value "$pcrs")"
+    ;;
+  status)
+    echo "sealed secret : $([ -s "$cred" ] && echo present || echo MISSING)  (PCRs: $pcrs)"
+    echo "sealed value  : $(cat "$conf/sealed-pcr.txt" 2>/dev/null || echo unknown)"
+    echo "current value : $(pcr_value "$pcrs")"
+    if [ -e "$run/ok" ]; then echo "last check    : OK"
+    elif [ -e "$run/failed" ]; then echo "last check    : FAILED - $(cat "$run/failed")"
+    else echo "last check    : not run"; fi
+    ;;
+  theme)
+    src=$themes/breeze; dst=$themes/boot-guard
+    [ -f "$src/Main.qml" ] || { echo "no Breeze theme in $themes" >&2; exit 1; }
+    anchor='LayoutMirroring.childrenInherit: true'
+    grep -qxF "    $anchor" "$src/Main.qml" || { echo "anchor line not found in Breeze Main.qml, banner not inserted" >&2; exit 1; }
+    rm -rf "$dst"; mkdir -p "$dst"
+    for f in "$src"/*; do b=${f##*/}; case "$b" in Main.qml|metadata.desktop|theme.conf.user) ;; *) ln -s "$f" "$dst/$b" ;; esac; done
+    grep -v '^Name\[' "$src/metadata.desktop" | sed 's/^Name=.*/Name=Boot Guard Warning/' > "$dst/metadata.desktop"
+    cp "$src/theme.conf.user" "$dst/theme.conf.user" 2>/dev/null || true
+    python3 - "$src/Main.qml" "$dst/Main.qml" "$anchor" <<'PY'
+import sys
+src, dst, anchor = sys.argv[1:4]
+banner = '''
+    Rectangle {
+        z: 1000
+        anchors { top: parent.top; left: parent.left; right: parent.right }
+        height: warningText.implicitHeight + 40
+        color: "#da4453"
+        Text {
+            id: warningText
+            anchors { fill: parent; margins: 20 }
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+            wrapMode: Text.WordWrap
+            color: "white"
+            font.pixelSize: 26
+            font.bold: true
+            text: "BOOT INTEGRITY CHECK FAILED\\nThe Secure Boot state changed since this machine was sealed (firmware, keys or settings). Autologin is off. Do not enter secrets until you know why."
+        }
+    }
+'''
+out = []
+for line in open(src):
+    out.append(line)
+    if line.strip() == anchor:
+        out.append(banner)
+open(dst, 'w').write(''.join(out))
+PY
+    echo "theme $dst generated"
+    ;;
+  *) sed -n '3,9p' "$0"; exit 2 ;;
+esac
