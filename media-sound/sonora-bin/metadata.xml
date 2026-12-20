@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>tetja@tetja.de</email>
+		<name>tetja</name>
+	</maintainer>
+	<longdescription>
+		Prebuilt upstream binary of Sonora, a Rust music player for streaming
+		services (Spotify, Apple Music, YouTube Music, Tidal, Deezer) and
+		self-hosted servers (Jellyfin, Plex, Subsonic) and local files.
+	</longdescription>
+	<upstream>
+		<remote-id type="github">sonorahq/sonora</remote-id>
+	</upstream>
+</pkgmetadata>
