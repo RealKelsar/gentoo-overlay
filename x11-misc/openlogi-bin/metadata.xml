@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>tetja@tetja.de</email>
+		<name>tetja</name>
+	</maintainer>
+	<longdescription>
+		Prebuilt upstream .deb of OpenLogi, a local-first Rust alternative to
+		Logitech Options+ (button remapping, DPI, SmartShift over HID++).
+	</longdescription>
+	<upstream>
+		<remote-id type="github">AprilNEA/OpenLogi</remote-id>
+	</upstream>
+</pkgmetadata>
