@@ -5,8 +5,8 @@ After=network.target
 
 [Service]
 Type=simple
-User=quasselcore-rs
-Group=quasselcore-rs
+User=quassel
+Group=quassel
 ExecStart=/usr/bin/quasselcore-rs --configdir=/etc/quasselcore-rs
 # F-21/D-06: SIGHUP reloads the TLS certificate; the core keeps running
 # (upstream `SslServer::reloadCerts`, sslserver.cpp:94-113).

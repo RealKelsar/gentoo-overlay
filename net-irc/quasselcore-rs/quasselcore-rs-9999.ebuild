@@ -44,6 +44,10 @@ REQUIRED_USE="
 # sqlx talks to PostgreSQL and SQLite in pure Rust (no libpq / libsqlite3
 # linkage), so the binary has no database client libraries to depend on.
 RDEPEND="
+	server? (
+		acct-group/quassel
+		acct-user/quassel
+	)
 	keyring? ( app-crypt/libsecret )
 	libnotify? ( x11-libs/libnotify )
 "
@@ -116,9 +120,9 @@ src_install() {
 		# quasselcore-rs read quasselcore.toml (which carries the DB
 		# credentials, never the unit).
 		keepdir /etc/quasselcore-rs
-		fowners root:quasselcore-rs /etc/quasselcore-rs
+		fowners root:quassel /etc/quasselcore-rs
 		fperms 0750 /etc/quasselcore-rs
-		insopts -m0640 -gquasselcore-rs
+		insopts -m0640 -gquassel
 		insinto /etc/quasselcore-rs
 		newins "${FILESDIR}"/quasselcore.toml quasselcore.toml
 	fi
@@ -130,12 +134,9 @@ src_install() {
 pkg_postinst() {
 	use server || return 0
 
-	elog "quasselcore-rs expects a dedicated system user/group. This package"
-	elog "deliberately does not depend on acct-user/acct-group (not packaged"
-	elog "yet); create the account once, before starting the service:"
-	elog ""
-	elog "  # groupadd --system quasselcore-rs"
-	elog "  # useradd --system -g quasselcore-rs -s /sbin/nologin -M quasselcore-rs"
+	elog "quasselcore-rs runs as the existing quassel user and group"
+	elog "(acct-user/quassel, shared with net-irc/quassel). Do not run both"
+	elog "cores on the same port at the same time."
 	elog ""
 	elog "Configuration: /etc/quasselcore-rs/quasselcore.toml (DB credentials"
 	elog "belong in that file, never in the unit). The unit runs the core with"
@@ -157,7 +158,7 @@ pkg_postinst() {
 	elog "only runs on an already configured core (upstream core.cpp:192-201)."
 	elog "To add further users once the core is configured:"
 	elog ""
-	elog "  # runuser -u quasselcore-rs -- /usr/bin/quasselcore-rs \\"
+	elog "  # runuser -u quassel -- /usr/bin/quasselcore-rs \\"
 	elog "        --configdir=/etc/quasselcore-rs --add-user"
 	elog ""
 	elog "Then start the service:"
