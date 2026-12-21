@@ -1,0 +1,41 @@
+[Unit]
+Description=Quassel core server (quasselcore-rs)
+Documentation=https://gitea.homelab.pet/tetja/quasselcore-rs
+After=network.target
+
+[Service]
+Type=simple
+User=quasselcore-rs
+Group=quasselcore-rs
+ExecStart=/usr/bin/quasselcore-rs --configdir=/etc/quasselcore-rs
+# F-21/D-06: SIGHUP reloads the TLS certificate; the core keeps running
+# (upstream `SslServer::reloadCerts`, sslserver.cpp:94-113).
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=5s
+
+# Persistent state (the SQLite database by default, session state). Created by
+# systemd on first start and owned by the service user; writable even under
+# ProtectSystem=strict below. The shipped quasselcore.toml points sqlite_path
+# here (F-75 / D2-04), so a default install works without editing /etc.
+StateDirectory=quasselcore-rs
+
+# Hardening. Configuration (/etc/quasselcore-rs) is read-only at runtime;
+# DB credentials live in quasselcore.toml (root:quasselcore-rs 0640), never
+# in this unit. See docs/decisions/0096 in the quasselcore-rs repo.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LimitNOFILE=4096
+
+[Install]
+WantedBy=multi-user.target

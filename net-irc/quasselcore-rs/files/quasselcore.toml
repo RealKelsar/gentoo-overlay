@@ -1,0 +1,58 @@
+# /etc/quasselcore-rs/quasselcore.toml — quasselcore-rs configuration.
+#
+# Shipped by net-irc/quasselcore-rs. The storage section below is set to the
+# working out-of-the-box default: the SQLite backend with the database in the
+# systemd state directory, which stays writable even though the unit sets
+# ProtectSystem=strict (the config dir is read-only at runtime). Everything
+# else is commented out so the built-in defaults apply. Full reference:
+# docs/cli.md in the repo (https://gitea.homelab.pet/tetja/quasselcore-rs).
+# Precedence per setting: CLI flag > environment variable > this file >
+# built-in default. Unknown keys are rejected, so keep this file to the keys
+# listed in docs/cli.md.
+#
+# DB credentials belong in THIS file (root:quasselcore-rs, mode 0640), never
+# in the systemd unit. Do not commit a filled-in copy anywhere.
+
+# --- listener ---------------------------------------------------------------
+#listen = "0.0.0.0"
+#port = 4242
+
+# --- storage ----------------------------------------------------------------
+# The default backend is SQLite (F-22 / ADR 0107, upstream's wizard default);
+# "memory" is opt-in and dev-only — nothing persists across restarts. The
+# settings below work as-is under the hardened unit.
+backend = "sqlite"
+#
+# The database must live OUTSIDE /etc: the unit sets ProtectSystem=strict, so
+# the config dir is read-only at runtime, and the built-in default
+# (<configdir>/quassel-storage.sqlite) would fail to open (F-75 / D2-04).
+# This path is inside the systemd-managed state directory
+# (StateDirectory=quasselcore-rs): writable, owned by the service user. Only
+# change it if you move the state directory.
+sqlite_path = "/var/lib/quasselcore-rs/quassel-storage.sqlite"
+#
+# PostgreSQL instead: uncomment the backend line and set the pg_* keys below
+# (credentials belong here, never in the unit); sqlite_path is then unused.
+#backend = "postgres"
+#pg_host = "localhost"
+#pg_port = 5432
+#pg_user = "quassel"
+#pg_password = "change-me"
+#pg_db = "quassel"
+
+# --- TLS ----------------------------------------------------------------------
+# require_tls: "auto" | "1" | "0" — require TLS for non-loopback clients.
+# Without any certificate the core exits when this is on (upstream behaviour).
+# Default cert/key paths are <configdir>/quasselCert.pem / .key when present.
+#require_tls = "auto"
+#tls_cert = "/etc/quasselcore-rs/quasselCert.pem"
+#tls_key = "/etc/quasselcore-rs/quasselCert.key"
+
+# --- logging ------------------------------------------------------------------
+# Default: info to stderr (captured by journald).
+#loglevel = "info"
+# NOTE: under the shipped unit (ProtectSystem=strict) /var/log is read-only
+# and the directory does not exist — the core warns and falls back to stderr.
+# Keep the journald default, or point logfile into the state directory.
+#logfile = "/var/log/quasselcore-rs/quasselcore.log"
+#log_json = false
