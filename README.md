@@ -9,7 +9,6 @@ machines only.
 | Package | Notes |
 |---|---|
 | `sci-ml/llama-cpp` | versioned by upstream build number (`llama-cpp-13171` = tag `b13171`); two versions are kept side by side |
-| `x11-misc/dashpunk` | Corsair Xeneon Edge dashboard |
 | `sys-boot/boot-modes` | Desktop Session / AI Worker boot modes for systemd-boot (see below) |
 | `media-gfx/orcaslicer` | source build, needs the ported packages below |
 
