@@ -5,7 +5,7 @@ EAPI=8
 
 inherit meson flag-o-matic toolchain-funcs
 
-COMMIT="a983c2f2720a866f82469329125fe5b9459c5aa8"
+COMMIT="b43c34fb7fe3dc65ca76f9f670dfb6c736a87279"
 
 DESCRIPTION="kmscon fork with Blue Rain background behind the terminal text"
 HOMEPAGE="https://gitea.homelab.pet/tetja/kmscon-rain"
@@ -14,7 +14,7 @@ LICENSE="MIT LGPL-2.1 BSD-2"
 SLOT="0"
 KEYWORDS="~amd64"
 
-IUSE="dbus debug +drm +fbdev freetype +gles2 libseat +pango test"
+IUSE="dbus debug +drm +fbdev +freetype +gles2 libseat +pango test"
 RESTRICT="!test? ( test )"
 
 DEPEND=">=dev-libs/libtsm-4.8.0:=
