@@ -5,7 +5,7 @@ EAPI=8
 
 inherit meson flag-o-matic toolchain-funcs
 
-COMMIT="3b310f16f5ff9fa90cb070b8f14c4e2c61659be6"
+COMMIT="11f552f2b612bc7a97e6aaac84fed7b14a0e655c"
 
 DESCRIPTION="Linux console with animated backgrounds, a fork of kmscon"
 HOMEPAGE="https://gitea.homelab.pet/tetja/candycon"
@@ -72,7 +72,7 @@ src_install() {
 	# TERM=kmscon, the same file as in sys-apps/kmscon-rain
 	use terminfo || rm -r "${ED}"/usr/share/terminfo || die
 
-	dodoc docs/backgrounds.md
+	dodoc docs/backgrounds.md docs/graphics.md
 	keepdir /etc/candycon/backgrounds
 }
 
