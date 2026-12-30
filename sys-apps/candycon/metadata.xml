@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>tetja@tetja.de</email>
+		<name>tetja</name>
+	</maintainer>
+	<longdescription>
+		Fork of kmscon 10.1.3 that draws an animated background behind the
+		terminal text. Backgrounds are modules or plain shader files with
+		their own options. The terminal can be limited to a rectangle of
+		the screen. Includes a dracut module for passphrase prompts.
+	</longdescription>
+	<use>
+		<flag name="drm">Enable DRM/KMS video backends</flag>
+		<flag name="gles2">Enable the gltex text renderer, needed for backgrounds</flag>
+		<flag name="libseat">Use libseat for seat management</flag>
+		<flag name="pango">Enable the pango font engine</flag>
+		<flag name="freetype">Enable the freetype font engine</flag>
+		<flag name="terminfo">Install the terminfo entry for TERM=kmscon</flag>
+	</use>
+	<upstream>
+		<remote-id type="github">kmscon/kmscon</remote-id>
+	</upstream>
+</pkgmetadata>
