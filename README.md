@@ -11,6 +11,7 @@ machines only.
 | `sci-ml/llama-cpp` | versioned by upstream build number (`llama-cpp-13171` = tag `b13171`); two versions are kept side by side |
 | `sys-boot/boot-modes` | Desktop Session / AI Worker boot modes for systemd-boot (see below) |
 | `media-gfx/orcaslicer` | source build, needs the ported packages below |
+| `sys-apps/candycon` | Linux console with animated backgrounds, a fork of kmscon; [setup](https://gitea.homelab.pet/tetja/candycon#install-on-gentoo) |
 
 ## sys-boot/boot-modes
 
