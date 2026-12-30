@@ -7,10 +7,18 @@ inherit meson flag-o-matic toolchain-funcs
 
 DESCRIPTION="Linux console with animated backgrounds, a fork of kmscon"
 HOMEPAGE="https://gitea.homelab.pet/tetja/candycon"
-SRC_URI="https://gitea.homelab.pet/tetja/candycon/releases/download/v${PV}/${P}.tar.gz"
+
+# candycon-9999.ebuild is a copy of the newest release, keep them the same
+if [[ ${PV} == 9999 ]]; then
+	inherit git-r3
+	EGIT_REPO_URI="https://gitea.homelab.pet/tetja/candycon.git"
+else
+	SRC_URI="https://gitea.homelab.pet/tetja/candycon/releases/download/v${PV}/${P}.tar.gz"
+	KEYWORDS="~amd64"
+fi
+
 LICENSE="MIT LGPL-2.1 BSD-2"
 SLOT="0"
-KEYWORDS="~amd64"
 
 IUSE="dbus debug +drm +fbdev +freetype +gles2 libseat +pango +terminfo test"
 RESTRICT="!test? ( test )"
