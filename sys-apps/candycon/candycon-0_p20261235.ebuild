@@ -30,7 +30,6 @@ DEPEND=">=dev-libs/libtsm-4.8.0:=
 	libseat? ( sys-auth/seatd )
 	pango? ( x11-libs/pango dev-libs/glib:2 )"
 RDEPEND="${DEPEND}
-	terminfo? ( !sys-apps/kmscon-rain )
 	x11-misc/xkeyboard-config"
 BDEPEND="virtual/pkgconfig"
 
@@ -69,7 +68,7 @@ src_configure() {
 src_install() {
 	meson_src_install
 
-	# TERM=kmscon, the same file as in sys-apps/kmscon-rain
+	# TERM=kmscon
 	use terminfo || rm -r "${ED}"/usr/share/terminfo || die
 
 	dodoc docs/backgrounds.md docs/graphics.md
@@ -80,9 +79,4 @@ pkg_postinst() {
 	elog "Choose the background with background=rain, plasma, stars, grid, none"
 	elog "or your own shader file in /etc/candycon/candycon.conf."
 	elog "List all with their options: candycon --list-backgrounds"
-
-	if has_version sys-apps/kmscon-rain; then
-		ewarn "sys-apps/kmscon-rain is still installed and stays the console of this"
-		ewarn "system until its units, dracut module and initrd are replaced."
-	fi
 }
