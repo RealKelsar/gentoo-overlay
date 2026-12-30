@@ -31,6 +31,19 @@ Everything ships from `files/` (no `SRC_URI`), so a script change is an edit the
 Configuration (`/etc/kernel/uki.conf`, SDDM autologin, `loader.conf`, the polkit rule) is not part of the package; the
 infra repo's `boot_modes` role deploys it, and `docs/operations/boot-modes.md` there describes the whole setup.
 
+## sys-apps/candycon-9999
+
+Builds the `main` branch. It has no keywords, so updates never take it. To test a local commit before it is pushed:
+
+```sh
+sudo env ACCEPT_KEYWORDS='**' EGIT_OVERRIDE_REPO_TETJA_CANDYCON=file:///path/to/candycon \
+    emerge -1 =sys-apps/candycon-9999
+```
+
+Only committed changes are built, from the branch that is checked out there. `candycon --version` then shows the commit,
+e.g. `v1.0.0-1-g96d5c30`. Back to the release: `emerge -1 sys-apps/candycon`. `candycon-9999.ebuild` is a copy of the
+newest release ebuild, so change both.
+
 ## Usage
 
 ```
