@@ -5,7 +5,7 @@ EAPI=8
 
 inherit meson flag-o-matic toolchain-funcs
 
-COMMIT="11f552f2b612bc7a97e6aaac84fed7b14a0e655c"
+COMMIT="183e3a60a19d92384b1fd98ca956cb96789b2177"
 
 DESCRIPTION="Linux console with animated backgrounds, a fork of kmscon"
 HOMEPAGE="https://gitea.homelab.pet/tetja/candycon"
