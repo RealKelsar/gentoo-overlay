@@ -5,11 +5,9 @@ EAPI=8
 
 inherit meson flag-o-matic toolchain-funcs
 
-COMMIT="183e3a60a19d92384b1fd98ca956cb96789b2177"
-
 DESCRIPTION="Linux console with animated backgrounds, a fork of kmscon"
 HOMEPAGE="https://gitea.homelab.pet/tetja/candycon"
-SRC_URI="https://gitea.homelab.pet/tetja/candycon/archive/${COMMIT}.tar.gz -> ${P}.tar.gz"
+SRC_URI="https://gitea.homelab.pet/tetja/candycon/releases/download/v${PV}/${P}.tar.gz"
 LICENSE="MIT LGPL-2.1 BSD-2"
 SLOT="0"
 KEYWORDS="~amd64"
@@ -34,8 +32,6 @@ RDEPEND="${DEPEND}
 BDEPEND="virtual/pkgconfig"
 
 REQUIRED_USE="drm? ( gles2 )"
-
-S="${WORKDIR}/${PN}"
 
 src_prepare() {
 	default
@@ -71,7 +67,7 @@ src_install() {
 	# TERM=kmscon
 	use terminfo || rm -r "${ED}"/usr/share/terminfo || die
 
-	dodoc docs/backgrounds.md docs/graphics.md
+	dodoc NEWS.md docs/backgrounds.md docs/graphics.md
 	keepdir /etc/candycon/backgrounds
 }
 
