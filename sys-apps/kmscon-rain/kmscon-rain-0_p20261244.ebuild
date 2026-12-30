@@ -5,7 +5,7 @@ EAPI=8
 
 inherit meson flag-o-matic toolchain-funcs
 
-COMMIT="d3c7d9ab140c91ca5ea033265a4f864ba85c8c82"
+COMMIT="57f77413c7f24a97cae50360492fc7fce7c58e6c"
 
 DESCRIPTION="kmscon fork with Blue Rain background behind the terminal text"
 HOMEPAGE="https://gitea.homelab.pet/tetja/kmscon-rain"
