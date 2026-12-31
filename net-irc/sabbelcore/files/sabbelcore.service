@@ -1,13 +1,13 @@
 [Unit]
-Description=Quassel core server (quasselcore-rs)
-Documentation=https://gitea.homelab.pet/tetja/quasselcore-rs
+Description=Quassel core server (sabbelcore)
+Documentation=https://gitea.homelab.pet/tetja/sabbelcore
 After=network.target
 
 [Service]
 Type=simple
 User=quassel
 Group=quassel
-ExecStart=/usr/bin/quasselcore-rs --configdir=/etc/quasselcore-rs
+ExecStart=/usr/bin/sabbelcore --configdir=/etc/sabbelcore
 # F-21/D-06: SIGHUP reloads the TLS certificate; the core keeps running
 # (upstream `SslServer::reloadCerts`, sslserver.cpp:94-113).
 ExecReload=/bin/kill -HUP $MAINPID
@@ -16,13 +16,13 @@ RestartSec=5s
 
 # Persistent state (the SQLite database by default, session state). Created by
 # systemd on first start and owned by the service user; writable even under
-# ProtectSystem=strict below. The shipped quasselcore.toml points sqlite_path
+# ProtectSystem=strict below. The shipped sabbelcore.toml points sqlite_path
 # here (F-75 / D2-04), so a default install works without editing /etc.
-StateDirectory=quasselcore-rs
+StateDirectory=sabbelcore
 
-# Hardening. Configuration (/etc/quasselcore-rs) is read-only at runtime;
-# DB credentials live in quasselcore.toml (root:quasselcore-rs 0640), never
-# in this unit. See docs/decisions/0096 in the quasselcore-rs repo.
+# Hardening. Configuration (/etc/sabbelcore) is read-only at runtime;
+# DB credentials live in sabbelcore.toml (root:sabbelcore 0640), never
+# in this unit. See docs/decisions/0096 in the sabbelcore repo.
 NoNewPrivileges=true
 ProtectSystem=strict
 ProtectHome=true

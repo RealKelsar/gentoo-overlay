@@ -4,6 +4,9 @@ Personal Gentoo overlay (`homelab`), testing keywords only (`~amd64`).
 Use at your own risk; packages are built and used on the maintainer's
 machines only.
 
+Documentation per package: the [wiki](https://gitea.homelab.pet/tetja/gentoo-overlay/wiki)
+(mirrored to the [GitHub wiki](https://github.com/RealKelsar/gentoo-overlay/wiki)).
+
 ## Packages
 
 | Package | Notes |
@@ -12,6 +15,19 @@ machines only.
 | `sys-boot/boot-modes` | Desktop Session / AI Worker boot modes for systemd-boot (see below) |
 | `media-gfx/orcaslicer` | source build, needs the ported packages below |
 | `sys-apps/candycon` | Linux console with animated backgrounds, a fork of kmscon; [setup](https://gitea.homelab.pet/tetja/candycon#install-on-gentoo) |
+| `net-irc/sabbelcore` | live, Quassel core in Rust (formerly `net-irc/quasselcore-rs`); USE `sabbelterm` adds the terminal client |
+| `net-irc/sabbelgui` | live, GPUI desktop client for the Quassel core, from the same repository |
+
+## net-irc/sabbelcore-9999, net-irc/sabbelgui-9999
+
+Copies of `packaging/gentoo/` in the [sabbelcore repository](https://gitea.homelab.pet/tetja/sabbelcore); change both.
+`profiles/updates/4Q-2026` moves an installed `net-irc/quasselcore-rs` to `net-irc/sabbelcore`. USE `qterm` is
+now `sabbelterm`, and the `qtui` client is gone. Both build the `main` branch and fetch crates at unpack time. To
+build a local checkout:
+
+```sh
+sudo env EGIT_OVERRIDE_REPO_TETJA_SABBELCORE=file:///path/to/checkout emerge -1 net-irc/sabbelcore
+```
 
 ## sys-boot/boot-modes
 

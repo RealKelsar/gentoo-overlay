@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>tetja@tetja.de</email>
+		<name>tetja</name>
+	</maintainer>
+	<longdescription>
+		sabbelgui is a native desktop client for the Quassel IRC core, written in Rust on the GPUI toolkit. It speaks
+		the Quassel 0.14 client protocol and connects to sabbelcore or to the upstream Quassel core. Live
+		ebuild tracking the homelab repository.
+	</longdescription>
+	<use>
+		<flag name="keyring">Pull in a Secret Service provider so sabbelgui can store the core password in the keyring (opt-in per account)</flag>
+	</use>
+</pkgmetadata>

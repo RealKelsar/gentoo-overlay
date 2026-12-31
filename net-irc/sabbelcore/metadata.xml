@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>tetja@tetja.de</email>
+		<name>tetja</name>
+	</maintainer>
+	<longdescription>
+		Quassel core server reimplemented in Rust, wire- and database-compatible
+		with the Quassel 0.14 client. Live ebuild tracking the homelab repository.
+	</longdescription>
+	<use>
+		<flag name="server">Install the sabbelcore daemon with its systemd unit and sample config</flag>
+		<flag name="sabbelterm">Install sabbelterm, the full-featured terminal client</flag>
+		<flag name="tools">Install the wire-capture helpers sabbelproxy and sabbel-dump</flag>
+		<flag name="bench">Install the benchmark and test harness: perfbench, gen-backlog, fake-ircd (synthetic data only)</flag>
+		<flag name="keyring">Pull in secret-tool (libsecret) so sabbelterm can store passwords in the Secret Service keyring (opt-in per profile)</flag>
+		<flag name="libnotify">Pull in notify-send so sabbelterm can show desktop notifications for highlights</flag>
+	</use>
+</pkgmetadata>

@@ -1,16 +1,16 @@
-# /etc/quasselcore-rs/quasselcore.toml — quasselcore-rs configuration.
+# /etc/sabbelcore/sabbelcore.toml — sabbelcore configuration.
 #
-# Shipped by net-irc/quasselcore-rs. The storage section below is set to the
+# Shipped by net-irc/sabbelcore. The storage section below is set to the
 # working out-of-the-box default: the SQLite backend with the database in the
 # systemd state directory, which stays writable even though the unit sets
 # ProtectSystem=strict (the config dir is read-only at runtime). Everything
 # else is commented out so the built-in defaults apply. Full reference:
-# docs/cli.md in the repo (https://gitea.homelab.pet/tetja/quasselcore-rs).
+# docs/cli.md in the repo (https://gitea.homelab.pet/tetja/sabbelcore).
 # Precedence per setting: CLI flag > environment variable > this file >
 # built-in default. Unknown keys are rejected, so keep this file to the keys
 # listed in docs/cli.md.
 #
-# DB credentials belong in THIS file (root:quasselcore-rs, mode 0640), never
+# DB credentials belong in THIS file (root:sabbelcore, mode 0640), never
 # in the systemd unit. Do not commit a filled-in copy anywhere.
 
 # --- listener ---------------------------------------------------------------
@@ -27,9 +27,9 @@ backend = "sqlite"
 # the config dir is read-only at runtime, and the built-in default
 # (<configdir>/quassel-storage.sqlite) would fail to open (F-75 / D2-04).
 # This path is inside the systemd-managed state directory
-# (StateDirectory=quasselcore-rs): writable, owned by the service user. Only
+# (StateDirectory=sabbelcore): writable, owned by the service user. Only
 # change it if you move the state directory.
-sqlite_path = "/var/lib/quasselcore-rs/quassel-storage.sqlite"
+sqlite_path = "/var/lib/sabbelcore/quassel-storage.sqlite"
 #
 # PostgreSQL instead: uncomment the backend line and set the pg_* keys below
 # (credentials belong here, never in the unit); sqlite_path is then unused.
@@ -45,8 +45,8 @@ sqlite_path = "/var/lib/quasselcore-rs/quassel-storage.sqlite"
 # Without any certificate the core exits when this is on (upstream behaviour).
 # Default cert/key paths are <configdir>/quasselCert.pem / .key when present.
 #require_tls = "auto"
-#tls_cert = "/etc/quasselcore-rs/quasselCert.pem"
-#tls_key = "/etc/quasselcore-rs/quasselCert.key"
+#tls_cert = "/etc/sabbelcore/quasselCert.pem"
+#tls_key = "/etc/sabbelcore/quasselCert.key"
 
 # --- logging ------------------------------------------------------------------
 # Default: info to stderr (captured by journald).
@@ -54,5 +54,5 @@ sqlite_path = "/var/lib/quasselcore-rs/quassel-storage.sqlite"
 # NOTE: under the shipped unit (ProtectSystem=strict) /var/log is read-only
 # and the directory does not exist — the core warns and falls back to stderr.
 # Keep the journald default, or point logfile into the state directory.
-#logfile = "/var/log/quasselcore-rs/quasselcore.log"
+#logfile = "/var/log/sabbelcore/quasselcore.log"
 #log_json = false
