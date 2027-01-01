@@ -15,6 +15,10 @@ Documentation per package: the [wiki](https://gitea.homelab.pet/tetja/gentoo-ove
 | `sys-boot/boot-modes` | Desktop Session / AI Worker boot modes for systemd-boot (see below) |
 | `media-gfx/orcaslicer` | source build, needs the ported packages below |
 | `sys-apps/candycon` | Linux console with animated backgrounds, a fork of kmscon; [setup](https://gitea.homelab.pet/tetja/candycon#install-on-gentoo) |
+| `x11-themes/plasma-blue-rain` | [matrix rain wallpaper](https://gitea.homelab.pet/tetja/plasma-blue-rain) for Plasma 6 |
+| `x11-themes/plasma-blue-rain-theme` | [global theme](https://gitea.homelab.pet/tetja/plasma-blue-rain-theme) with splash screen, SDDM and Plymouth; pulls in the wallpaper |
+| `x11-themes/plasma-blue-rain-splash` | the splash screen alone, as on the KDE Store |
+| `x11-themes/plasma-debian-swirl` | [Debian swirl wallpaper](https://gitea.homelab.pet/tetja/plasma-debian-swirl) |
 | `net-irc/sabbelcore` | live, Quassel core in Rust (formerly `net-irc/quasselcore-rs`); USE `sabbelterm` adds the terminal client |
 | `net-irc/sabbelgui` | live, GPUI desktop client for the Quassel core, from the same repository |
 

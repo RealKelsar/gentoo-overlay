@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>tetja@tetja.de</email>
+		<name>tetja</name>
+	</maintainer>
+	<longdescription>
+		Animated matrix rain wallpaper, drawn by one fragment shader, with a
+		clock, optional journal lines and the Gentoo G.
+	</longdescription>
+	<upstream>
+		<bugs-to>https://gitea.homelab.pet/tetja/plasma-blue-rain/issues</bugs-to>
+	</upstream>
+</pkgmetadata>

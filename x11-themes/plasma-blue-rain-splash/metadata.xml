@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>tetja@tetja.de</email>
+		<name>tetja</name>
+	</maintainer>
+	<longdescription>
+		Splash screen on its own: matrix rain with the Gentoo G while Plasma
+		starts. The global theme plasma-blue-rain-theme brings its own.
+	</longdescription>
+	<upstream>
+		<bugs-to>https://gitea.homelab.pet/tetja/plasma-blue-rain/issues</bugs-to>
+	</upstream>
+</pkgmetadata>

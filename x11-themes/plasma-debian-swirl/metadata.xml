@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>tetja@tetja.de</email>
+		<name>tetja</name>
+	</maintainer>
+	<longdescription>
+		Animated Debian swirl with a paintbrush effect and a color picker.
+	</longdescription>
+	<upstream>
+		<bugs-to>https://gitea.homelab.pet/tetja/plasma-debian-swirl/issues</bugs-to>
+	</upstream>
+</pkgmetadata>

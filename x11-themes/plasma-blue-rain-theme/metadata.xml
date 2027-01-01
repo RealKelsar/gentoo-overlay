@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>tetja@tetja.de</email>
+		<name>tetja</name>
+	</maintainer>
+	<longdescription>
+		Global theme with splash screen, color scheme, window decoration,
+		Plasma style and icons, plus SDDM, Plymouth, btop, Firefox, Thunderbird
+		and Zed themes.
+	</longdescription>
+	<use>
+		<flag name="plymouth">Install the Plymouth theme</flag>
+		<flag name="sddm">Generate the animated SDDM theme from Breeze</flag>
+		<flag name="tela">Use the Tela icons for everything the theme does not draw</flag>
+	</use>
+	<upstream>
+		<bugs-to>https://gitea.homelab.pet/tetja/plasma-blue-rain-theme/issues</bugs-to>
+	</upstream>
+</pkgmetadata>
